@@ -1,5 +1,3 @@
-context("params")
-
 test_that("setting of params works", {
 
   params_sample <- '---\ntitle: "test"\noutput: html_document\nparams:\n  field1:\n    value: "defaulthere"\n  field2: null\n  field3: \n  field4: NULL\n---'
@@ -52,6 +50,39 @@ test_that("params render their UI", {
   myobj <- list(a = 123, b = NULL, c = "huh")
   ui <- params_value_to_ui(NULL, myobj, TRUE)
   expect_equal(ui, myobj)
+})
+
+test_that("clearing a multiple select overrides the YAML default", {
+  skip_if_not_installed("shiny")
+  skip_if_not("testServer" %in% getNamespaceExports("shiny"))
+  skip_if_not("local_mocked_bindings" %in% getNamespaceExports("testthat"))
+
+  input_lines <- c(
+    "---", "params:",
+    "  cleared:", "    value: [a, b]", "    choices: [a, b]", "    multiple: true", "    show_default: false",
+    "  retained:", "    value: [a, b]", "    choices: [a, b]", "    multiple: true", "    show_default: false",
+    "---"
+  )
+  values <- NULL
+  testthat::local_mocked_bindings(
+    runApp = function(appDir, ...) {
+      shiny::testServer(appDir, {
+        session$setInputs(cleared = c("a", "b"))
+        session$setInputs(cleared = "a")
+        session$setInputs(cleared = NULL)
+        session$setInputs(save = 1)
+      })
+      values
+    },
+    stopApp = function(returnValue) values <<- returnValue,
+    .package = "shiny"
+  )
+
+  result <- knit_params_ask(input_lines = input_lines)
+  expect_identical(result, list(cleared = NULL))
+  merged <- knit_params_get(input_lines, result)
+  expect_null(merged$cleared)
+  expect_identical(merged$retained, c("a", "b"))
 })
 
 test_that("parameters are configurable", {

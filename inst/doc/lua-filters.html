@@ -397,7 +397,7 @@ class.</p>
 <p>Then you can control the behavior using custom CSS as in this
 example</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode md"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="an">output:</span><span class="co"> </span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="an">output:</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">  html_document: default</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="an">newpage_html_class:</span><span class="co"> page-break</span></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">---</span></span>
@@ -425,7 +425,7 @@ example</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;page-break&quot;</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div>
 <p>and the style will be applied to this class from the CSS included in
 the chunk.</p>
-<p>This customisation can also be achieved by setting the environnement
+<p>This customisation can also be achieved by setting the environment
 variable <code>PANDOC_NEWPAGE_HTML_CLASS</code> in the R session that
 will render the document (or in <code>.Renviron</code> file for
 example)</p>
@@ -462,14 +462,14 @@ with, by default, the name <em>Pagebreak</em>. This named paragraph
 style should have no extra space before or after and have a pagebreak
 after it. (see <a href="https://help.libreoffice.org/Writer/Text_Flow">libre office
 documentation</a> on how to create a style).</p>
-<p>The name of the named paragrah style could be customized using
+<p>The name of the named paragraph style could be customized using
 <code>newpage_odt_style</code> metadata in yaml header or
 <code>PANDOC_NEWPAGE_ODT_STYLE</code> environment variable (as in <a href="#html">html document</a>).</p>
 <p>As the previous one, this example will lead to a two pages document,
 with first header on the second page.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode md"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="an">title:</span><span class="co"> My main title</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="an">output:</span><span class="co"> </span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="an">output:</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">  odt_document:</span></span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">    reference_odt: reference.odt</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">---</span></span>
@@ -490,7 +490,7 @@ formats (e.g., docx, odt, and so on). Users do not have to know which
 formats use the Pandoc’s feature or the Lua filter.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode md"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="an">title:</span><span class="co"> My main title</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="an">output:</span><span class="co"> </span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="an">output:</span></span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">  md_document:</span></span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">    number_sections: true # implemented by Lua filter</span></span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">  html_document</span></span>
@@ -545,7 +545,7 @@ Markdown Cookbook</a></p>
 <p>Since pandoc 2.0, it is possible to use Lua filters to add some extra
 functionality to pandoc document conversion. Adding a pagebreak command
 in markdown to be compatible with several output documents is one of
-them. You can find some more informations about Lua filters in <a href="https://pandoc.org/lua-filters.html">pandoc’s documentation</a>
+them. You can find some more information about Lua filters in <a href="https://pandoc.org/lua-filters.html">pandoc’s documentation</a>
 and also some examples in <a href="https://github.com/pandoc/lua-filters">a collection of Lua filters
 for pandoc</a>. These examples, and any other Lua filters, can be use in
 your Rmarkdown document directly by adding <a href="https://pkg.yihui.org/rmarkdown-book/html-document.html">a pandoc
@@ -574,7 +574,7 @@ add it as a pandoc option if the output format.</p>
 <span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  base_format <span class="ot">&lt;-</span> rmarkdown<span class="sc">::</span><span class="fu">html_document</span>(...)</span>
 <span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="co"># prepending a new Lua filter to html_document() ones</span></span>
 <span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  base_format<span class="sc">$</span>pandoc<span class="sc">$</span>lua_filters <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    rmarkdown<span class="sc">::</span><span class="fu">pandoc_path_arg</span>(<span class="st">&quot;new.lua&quot;</span>), </span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    rmarkdown<span class="sc">::</span><span class="fu">pandoc_path_arg</span>(<span class="st">&quot;new.lua&quot;</span>),</span>
 <span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>    base_format<span class="sc">$</span>pandoc<span class="sc">$</span>lua_filters)</span>
 <span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  base_format</span>
 <span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>}</span>

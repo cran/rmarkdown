@@ -1,3 +1,23 @@
+test_that("pandoc_convert() returns the conversion command invisibly", {
+  skip_if_not_pandoc()
+
+  input <- withr::local_tempfile(fileext = ".md")
+  writeLines("A sample paragraph.", input)
+
+  for (strict in c("false", "true")) {
+    output <- withr::local_tempfile(fileext = ".txt")
+    result <- withr::with_envvar(
+      c(RMARKDOWN_PANDOC_ERROR_ON_WARNING = strict),
+      withVisible(pandoc_convert(input, to = "plain", output = output))
+    )
+
+    expect_false(result$visible)
+    expect_match(result$value %||% "", "--to plain", fixed = TRUE)
+    expect_match(result$value %||% "", basename(output), fixed = TRUE)
+    expect_identical(readLines(output), "A sample paragraph.")
+  }
+})
+
 test_that("build highlight args for pandoc correctly", {
   expect_equal(pandoc_highlight_args(NULL), if (pandoc_available("3.8")) c("--syntax-highlighting", "none") else "--no-highlight")
   expect_equal(pandoc_highlight_args("default")[2], "tango")
@@ -77,7 +97,13 @@ test_that("Converting bib file is working", {
 })
 
 test_that("pandoc_math_args() build correct CLI flag", {
-  expect_identical(pandoc_math_args("katex"), c("--katex"))
-  expect_identical(pandoc_math_args("webtex", "url"), c("--webtex=url"))
+  if (pandoc_available("3.11")) {
+    # Pandoc 3.11 deprecated the per-engine flags in favor of --math-method
+    expect_identical(pandoc_math_args("katex"), c("--math-method=katex"))
+    expect_identical(pandoc_math_args("webtex", "url"), c("--math-method=webtex:url"))
+  } else {
+    expect_identical(pandoc_math_args("katex"), c("--katex"))
+    expect_identical(pandoc_math_args("webtex", "url"), c("--webtex=url"))
+  }
   expect_error(pandoc_math_args("gladtex", "CDN"), "gladtex does not support")
 })

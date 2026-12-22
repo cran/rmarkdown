@@ -245,7 +245,7 @@ params_namedList <- function() {
 #' @param input_lines Content of the R Markdown document. If \code{NULL}, the contents of \code{file} will be read.
 #' @param params A named list of optional parameter overrides used in place of the document defaults.
 #' @param shiny_args Additional arguments to \code{\link[shiny:runApp]{runApp}}.
-#' @param save_caption Caption to use use for button that saves/confirms parameters.
+#' @param save_caption Caption to use for button that saves/confirms parameters.
 #' @inheritParams render
 #' @return named list with overridden parameter names and value.
 #'
@@ -411,13 +411,20 @@ knit_params_ask <- function(file = NULL,
         }
       })
 
+      has_selection <- FALSE
+
       shiny::observe({
         # A little reactive magic to keep in mind. If you're in one of the
         # "default/custom" selector scenarios, this will never fire until the
         # user selects "custom" because the value-producing input control is
         # not rendered until that point.
         uivalue <- input[[param$name]]
-        if (is.null(uivalue) || hasDefaultValue(uivalue)) {
+        is_multiple <- identical(inputControlFn, shiny::selectInput) &&
+          isTRUE(arguments$multiple)
+        if (is_multiple && !is.null(uivalue)) has_selection <<- TRUE
+        if (is_multiple && has_selection && is.null(uivalue)) {
+          values[param$name] <<- list(NULL)
+        } else if (is.null(uivalue) || hasDefaultValue(uivalue)) {
           values[[param$name]] <<- NULL
         } else {
           values[[param$name]] <<- params_value_from_ui(inputControlFn, param$value, uivalue)

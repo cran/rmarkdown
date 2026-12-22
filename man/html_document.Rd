@@ -228,6 +228,16 @@ R Markdown documents also support citations. You can find more information on
 the markdown syntax for citations in the
 \href{https://pandoc.org/MANUAL.html#citations}{Bibliographies and Citations} article in the online documentation.
 }
+\section{Data frame printing and caching}{
+
+
+By default, a cached chunk reuses its previous output after \code{df_print}
+changes.
+To apply the current print method while reusing the computation, prepare
+the data frame in a cached chunk and print it in a separate chunk with
+\code{cache = FALSE}.
+}
+
 \section{Highlighting}{
 
 
@@ -401,6 +411,12 @@ The default initial state of code folding respects the value given to the
 \code{code_folding} parameter. To override the behavior individually, add
 \code{fold-none} to disable, \code{fold-hide} to initially hide,
 \code{fold-show} to initially show.
+
+To customize a block's button labels, set the \code{data-fold-show-text} and
+\code{data-fold-hide-text} attributes. In a knitr chunk, the option
+\code{attr.source = 'data-fold-show-text="Show model"'} labels the closed block
+"Show model". For fenced Markdown blocks, use the block's attribute list.
+Empty and omitted attributes use the default labels.
 }
 
 \section{Tabbed Sections}{

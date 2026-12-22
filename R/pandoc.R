@@ -22,6 +22,8 @@
 #' @param verbose \code{TRUE} to show the pandoc command line which was executed
 #' @param wd Working directory in which code will be executed. If not
 #'   supplied, defaults to the common base directory of \code{input}.
+#' @return The Pandoc command line, returned invisibly as a character string
+#'   after a successful conversion.
 #' @examples
 #' \dontrun{
 #' library(rmarkdown)
@@ -99,6 +101,20 @@ pandoc_convert <- function(input,
   if (verbose)
     cat(command, "\n")
 
+  # When RMARKDOWN_PANDOC_ERROR_ON_WARNING is set, capture Pandoc's stderr and
+  # abort on any "[WARNING] ..." message (#2640).
+  if (pandoc_error_on_warning()) {
+    with_pandoc_safe_environment({
+      stderr <- system2(pandoc(), quoted(args), stderr = TRUE, stdout = TRUE)
+    })
+    status <- attr(stderr, "status") %||% 0L
+    if (length(stderr)) message(paste(stderr, collapse = "\n"))
+    stop_on_pandoc_warning(stderr)
+    if (status != 0)
+      stop2("pandoc document conversion failed with error ", status)
+    return(invisible(command))
+  }
+
   # run the conversion
   with_pandoc_safe_environment({
     result <- system(command)
@@ -106,7 +122,22 @@ pandoc_convert <- function(input,
   if (result != 0)
     stop2("pandoc document conversion failed with error ", result)
 
-  invisible(NULL)
+  invisible(command)
+}
+
+# Whether to abort on Pandoc warnings; opt-in via the
+# RMARKDOWN_PANDOC_ERROR_ON_WARNING environment variable.
+pandoc_error_on_warning <- function() {
+  isTRUE(as.logical(Sys.getenv("RMARKDOWN_PANDOC_ERROR_ON_WARNING", "false")))
+}
+
+# Abort on any "[WARNING] <message>" line that Pandoc printed on stderr.
+stop_on_pandoc_warning <- function(stderr_lines) {
+  warnings <- grep("^\\s*\\[WARNING\\]", stderr_lines, value = TRUE)
+  if (length(warnings) == 0) return(invisible())
+  # strip the leading "[WARNING] " prefix that Pandoc adds
+  warnings <- sub("^\\s*\\[WARNING\\]\\s*", "", warnings)
+  stop2("Pandoc reported warning(s):\n", paste0("  ", warnings, collapse = "\n"))
 }
 
 
@@ -492,7 +523,13 @@ pandoc_math_args <- function(engine, url = NULL) {
     stop2(sprintf("%s does not support setting a URL.", engine))
   }
 
-  paste0(c("--", engine, if (!is.null(url)) c("=", url)), collapse = "")
+  # Pandoc 3.11 introduced --math-method=METHOD[:URL] and deprecated the
+  # per-engine flags (--mathjax, --katex, ...) which now emit a warning.
+  p311 <- pandoc_available("3.11")
+  paste0(c(
+    if (p311) "--math-method=" else "--", engine,
+    if (!is.null(url)) c(if (p311) ":" else "=", url)), collapse = ""
+  )
 }
 
 
@@ -827,7 +864,7 @@ self_contained_args <- function() {
 
 #' Get the path of the pandoc executable
 #'
-#' Returns the path of the pandoc executable used by functions in the the
+#' Returns the path of the pandoc executable used by functions in the
 #' \pkg{rmarkdown} package. This is the most recent version of pandoc found in
 #' either the system path or shipped with RStudio.
 #'

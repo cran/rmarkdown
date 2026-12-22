@@ -328,9 +328,9 @@ knitr_options_pdf <- function(fig_width,
 #' @param convert_fun A function to convert the input file to the desired output
 #'   format in \code{\link{render}()}. If not provided,
 #'   \code{\link{pandoc_convert}()} will be used. If a custom function is
-#'   provided, its arguments and returned value should match the
-#'   \code{pandoc_convert()} function. Note that this function does not have to
-#'   use Pandoc but can also use other tools such as \pkg{commonmark}.
+#'   provided, it should accept the same arguments as \code{pandoc_convert()}.
+#'   \code{\link{render}()} ignores its return value. The function can use
+#'   other tools, such as \pkg{commonmark}.
 #' @return An list that can be passed as the \code{pandoc} argument of the
 #'   \code{\link{output_format}} function.
 #' @seealso \link{output_format}, \link{rmarkdown_format}
@@ -442,7 +442,11 @@ default_output_format <- function(input, output_yaml = NULL) {
   # if we can't find the function, default to html_document with no options
   if (!is.function(format_function))
     return(list(name = "html_document", options = list()))
-  format$options <- merge_lists(as.list(formals(format_function)),
+  # Required arguments have no default value for merge_lists() to inspect.
+  defaults <- as.list(formals(format_function))
+  required <- vapply(defaults, identical, logical(1), quote(expr = ))
+  supplied <- names(defaults) %in% names(format$options)
+  format$options <- merge_lists(defaults[!(required & supplied)],
                                 format$options,
                                 recursive = FALSE)
   format

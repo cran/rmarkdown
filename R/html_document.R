@@ -143,6 +143,14 @@
 #'   output formatter [`html_document_base`]
 #' @return R Markdown output format to pass to [`render`]
 #'
+#' @section Data frame printing and caching:
+#'
+#' By default, a cached chunk reuses its previous output after `df_print`
+#' changes.
+#' To apply the current print method while reusing the computation, prepare
+#' the data frame in a cached chunk and print it in a separate chunk with
+#' `cache = FALSE`.
+#'
 #' @section Highlighting:
 #'
 #'  There are three highlighting engines available to HTML documents:
@@ -299,6 +307,12 @@
 #'  `code_folding` parameter. To override the behavior individually, add
 #'  `fold-none` to disable, `fold-hide` to initially hide,
 #'  `fold-show` to initially show.
+#'
+#'  To customize a block's button labels, set the `data-fold-show-text` and
+#'  `data-fold-hide-text` attributes. In a knitr chunk, the option
+#'  `attr.source = 'data-fold-show-text="Show model"'` labels the closed block
+#'  "Show model". For fenced Markdown blocks, use the block's attribute list.
+#'  Empty and omitted attributes use the default labels.
 #'
 #' @section Tabbed Sections:
 #'
@@ -854,7 +868,7 @@ navbar_links_tags <- function(links, depth = 0L) {
             `aria-expanded` = "false",
             link_text
           ),
-          tags$ul(class = "dropdown-menu", role = "menu", submenuLinks)
+          tags$ul(class = "dropdown-menu", submenuLinks)
         )
       } else if (!is.null(x$text) && grepl("^\\s*-{3,}\\s*$", x$text)) {
         # divider

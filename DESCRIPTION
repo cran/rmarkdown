@@ -1,7 +1,7 @@
 Type: Package
 Package: rmarkdown
 Title: Dynamic Documents for R
-Version: 2.32
+Version: 2.33
 Authors@R: c(
     person("JJ", "Allaire", , "jj@posit.co", role = "aut"),
     person("Yihui", "Xie", , "xie@yihui.name", role = c("aut", "cre"), comment = c(ORCID = "0000-0003-0645-5666")),
@@ -66,9 +66,9 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 SystemRequirements: pandoc (>= 2.8) - http://pandoc.org
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 NeedsCompilation: no
-Packaged: 2026-08-28 14:24:20 UTC; yihui
+Packaged: 2026-12-21 04:16:30 UTC; yihui
 Author: JJ Allaire [aut],
   Yihui Xie [aut, cre] (ORCID: <https://orcid.org/0000-0003-0645-5666>),
   Christophe Dervieux [aut] (ORCID:
@@ -120,4 +120,4 @@ Author: JJ Allaire [aut],
   Albert Krewinkel [ctb, cph] (pagebreak Lua filter)
 Maintainer: Yihui Xie <xie@yihui.name>
 Repository: CRAN
-Date/Publication: 2026-09-01 13:10:02 UTC
+Date/Publication: 2026-12-22 15:40:02 UTC

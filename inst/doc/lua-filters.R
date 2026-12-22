@@ -9,7 +9,7 @@ custom_format <- function(...) {
   base_format <- rmarkdown::html_document(...)
   # prepending a new Lua filter to html_document() ones
   base_format$pandoc$lua_filters <- c(
-    rmarkdown::pandoc_path_arg("new.lua"), 
+    rmarkdown::pandoc_path_arg("new.lua"),
     base_format$pandoc$lua_filters)
   base_format
 }

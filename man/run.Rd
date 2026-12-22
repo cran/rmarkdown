@@ -15,8 +15,8 @@ run(
 }
 \arguments{
 \item{file}{Path to the R Markdown document to launch in a web browser.
-Defaults to \code{index.Rmd} in the current working directory, but may be
-\code{NULL} to skip launching a browser.}
+Defaults to \file{index.Rmd} in \code{dir} when present, or the default
+document. Set to \code{NULL} to skip launching a browser.}
 
 \item{dir}{The directory from which to to read input documents. Defaults to
 the parent directory of \code{file}.}
@@ -64,7 +64,15 @@ order of preference):
   \item{The file \file{index.Rmd}, if it exists in \code{dir}.}
   \item{The first \code{Rmd} that has \code{runtime: shiny} in its YAML metadata.}
   \item{The file \file{index.html} (or \file{index.htm}), if it exists in \code{dir}.}
+  \item{The first remaining R Markdown or Quarto document in alphabetical order.}
 }
+
+Documents with \code{runtime: shiny} render for each Shiny session. To
+pair a UI-only \file{ui.Rmd} with a \file{server.R} in the same directory,
+set \code{server: shiny} in the YAML metadata of \file{ui.Rmd}. This
+selects the prerendered Shiny runtime, which loads the server function
+from \file{server.R}. R Markdown also accepts \code{runtime: shinyrmd} and
+\code{runtime: shiny_prerendered} for this setup.
 
 If you wish to share R code between your documents, place it in a file
 named \code{global.R} in \code{dir}; it will be sourced into the global
